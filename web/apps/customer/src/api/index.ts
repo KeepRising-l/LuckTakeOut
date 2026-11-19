@@ -56,6 +56,9 @@ export interface Merchant {
   rating: number | null
   deliveryFee: number
   address: string
+  isOpen?: boolean
+  openTime?: string
+  closeTime?: string
 }
 
 export interface Category {
@@ -115,9 +118,11 @@ export interface ReviewPage {
 
 export interface AiDraft {
   draftId: string | number
-  merchantName: string
+  merchantName?: string
+  merchant?: string
   items: Array<{ name: string; quantity: number; price?: number }>
   address: string
+  remark?: string
   total: number
 }
 

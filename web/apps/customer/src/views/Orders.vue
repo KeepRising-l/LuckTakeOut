@@ -131,7 +131,7 @@ onMounted(load)
   display: flex;
   align-items: center;
   gap: 6px;
-  font-family: var(--font-serif);
+  font-family: var(--font-sans); font-weight: 700;
 }
 .o-merchant .van-icon {
   color: var(--brand-500);

@@ -38,100 +38,163 @@ async function submit() {
 <template>
   <div class="login-page">
     <div class="login-hero">
-      <div class="login-logo serif">骑</div>
-      <h1 class="serif">骑手端</h1>
-      <p>接单配送，即刻出发</p>
+      <span class="hero-badge">LUCKTAKEOUT · 骑手端</span>
+      <h1 class="brand-title">食集配送工作台</h1>
+      <p>实时抢单 · 准时送达每一份美味</p>
     </div>
 
     <div class="login-card">
-      <van-form @submit.prevent>
-        <van-cell-group inset>
+      <div class="card-title">骑手账号登录</div>
+      <div class="field-group">
+        <div class="field-box">
           <van-field
             v-model="username"
             name="username"
-            label="账号"
             left-icon="user-o"
             placeholder="请输入骑手账号"
             clearable
             @keyup.enter="submit"
           />
+        </div>
+        <div class="field-box">
           <van-field
             v-model="password"
             name="password"
-            label="密码"
             left-icon="lock"
             type="password"
             placeholder="请输入密码"
             @keyup.enter="submit"
           />
-        </van-cell-group>
-        <div class="login-actions">
-          <van-button round block type="primary" :loading="submitting" @click="submit">
-            登 录
-          </van-button>
-          <van-button round block plain size="small" class="test-btn" @click="fillTest">
-            一键填充测试账号
-          </van-button>
-          <p class="login-tip">测试账号：rider1 / rider123</p>
         </div>
-      </van-form>
+      </div>
+
+      <div class="login-actions">
+        <van-button round block type="primary" size="large" class="login-btn" :loading="submitting" @click="submit">
+          上线接单
+        </van-button>
+        <button type="button" class="test-btn" @click="fillTest">
+          一键填充演示账号（rider1 / rider123）
+        </button>
+      </div>
     </div>
+
+    <p class="login-tip">演示骑手：rider1 / rider123（骑手小李）</p>
   </div>
 </template>
 
 <style scoped>
 .login-page {
   min-height: 100vh;
-  background:
-    radial-gradient(100% 60% at 50% 0%, rgba(255, 255, 255, 0.28) 0%, transparent 60%),
-    linear-gradient(165deg, #ff8a3d 0%, #ff6f1c 46%, var(--canvas) 46.2%, var(--canvas) 100%);
-  padding-top: calc(env(safe-area-inset-top) + 72px);
+  background: var(--canvas);
+  padding: calc(env(safe-area-inset-top) + 44px) 18px 32px;
 }
+
 .login-hero {
-  text-align: center;
-  color: #fff;
-  margin-bottom: 44px;
+  background: linear-gradient(155deg, #322a27 0%, #231f1d 100%);
+  color: #fffaf5;
+  border-radius: 20px;
+  padding: 28px 22px;
+  margin-bottom: 18px;
+  box-shadow: var(--shadow-2);
 }
-.login-logo {
-  width: 76px;
-  height: 76px;
-  margin: 0 auto 14px;
-  border-radius: 24px;
-  background: rgba(255, 255, 255, 0.2);
-  border: 1.5px solid rgba(255, 255, 255, 0.55);
-  backdrop-filter: blur(6px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 36px;
+
+.hero-badge {
+  display: inline-block;
+  font-size: 10.5px;
   font-weight: 700;
-  box-shadow: var(--shadow-3);
+  letter-spacing: 1.3px;
+  color: #f3b09c;
+  background: rgba(217, 83, 47, 0.2);
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+  margin-bottom: 12px;
 }
-.login-hero h1 {
-  font-size: var(--text-4xl);
+
+.brand-title {
+  font-family: var(--font-serif);
+  font-size: 26px;
   font-weight: 700;
-  letter-spacing: 3px;
+  color: #fffaf5;
 }
+
 .login-hero p {
-  margin-top: 8px;
-  font-size: var(--text-md);
-  opacity: 0.9;
-  letter-spacing: 1px;
+  margin-top: 6px;
+  font-size: 13px;
+  color: #c7bdb5;
 }
+
 .login-card {
-  padding: 0 4px;
+  background: var(--surface);
+  border-radius: 20px;
+  padding: 24px 18px 22px;
+  border: 1px solid var(--hairline);
+  box-shadow: var(--shadow-1);
 }
+
+.card-title {
+  font-family: var(--font-serif);
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--ink-1);
+  margin-bottom: 16px;
+}
+
+.field-group {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.field-box {
+  background: var(--canvas);
+  border: 1px solid var(--hairline-strong);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.field-box:focus-within {
+  border-color: var(--brand-500);
+  background: var(--surface);
+}
+
+.field-box :deep(.van-field) {
+  background: transparent;
+  padding: 12px 14px;
+}
+
+.field-box :deep(.van-cell::after) {
+  display: none;
+}
+
 .login-actions {
-  margin: 28px 24px 0;
+  margin-top: 20px;
 }
+
+.login-btn {
+  height: 46px;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  box-shadow: var(--shadow-brand);
+}
+
 .test-btn {
-  margin-top: 14px;
   width: 100%;
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: var(--radius-pill);
+  border: 1px dashed var(--hairline-strong);
+  background: #fffdf9;
+  color: var(--ink-2);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
 }
+
 .login-tip {
-  margin: 10px 0 0;
+  margin-top: 18px;
   text-align: center;
-  font-size: var(--text-sm);
+  font-size: 12px;
   color: var(--ink-3);
 }
 </style>

@@ -36,7 +36,15 @@ export const login = (data: { username: string; password: string }) =>
 export const register = (data: RegisterPayload) =>
   http.post<never, LoginResult>('/merchant/register', data)
 export const fetchCurrent = () => http.get<never, MerchantCurrent>('/merchant/current')
-export const updateMerchantInfo = (data: Partial<{ name: string; description: string; phone: string; address: string; logo: string }>) =>
+export const updateMerchantInfo = (data: Partial<{
+  name: string
+  description: string
+  phone: string
+  address: string
+  logo: string
+  openTime: string
+  closeTime: string
+}>) =>
   http.put<never, MerchantCurrent>('/merchant/info', data)
 export const updateMerchantStatus = (open: boolean) =>
   http.put<never, { status: unknown }>('/merchant/status', { open })

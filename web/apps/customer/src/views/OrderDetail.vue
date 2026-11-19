@@ -168,7 +168,7 @@ onMounted(load)
     <!-- 申请退款 -->
     <van-popup v-model:show="showRefund" position="bottom" round>
       <div class="review-panel">
-        <div class="rv-title serif">申请退款</div>
+        <div class="rv-title">申请退款</div>
         <p class="refund-amount">退款金额：<span class="tk-price">¥{{ money(order?.actualAmount ?? 0) }}</span>（全额）</p>
         <van-field
           v-model="refundReason"
@@ -185,7 +185,7 @@ onMounted(load)
 
     <van-popup v-model:show="showReview" position="bottom" round>
       <div class="review-panel">
-        <div class="rv-title serif">评价订单</div>
+        <div class="rv-title">评价订单</div>
         <div class="rv-rate-label">{{ rating }}.0 分</div>
         <van-rate v-model="rating" size="28" />
         <van-field

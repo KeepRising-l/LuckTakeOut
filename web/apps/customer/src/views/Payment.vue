@@ -60,7 +60,7 @@ onMounted(load)
       </template>
       <template v-else>
         <div class="success-icon"><van-icon name="checked" /></div>
-        <div class="success-text serif">支付成功</div>
+        <div class="success-text">支付成功</div>
         <div class="amount small tk-price">¥{{ money(order?.actualAmount) }}</div>
         <van-button type="primary" block round size="large" class="pay-btn" @click="router.replace(`/orders/${order?.id}`)">
           查看订单

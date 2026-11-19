@@ -78,12 +78,19 @@ onMounted(load)
         <template #loading><van-icon name="shop-o" /></template>
       </van-image>
       <div class="m-text">
-        <div class="m-name serif">{{ merchant.name }}</div>
+        <div class="m-name-row">
+          <div class="m-name">{{ merchant.name }}</div>
+          <span v-if="merchant.isOpen === false" class="m-closed-tag">休息中</span>
+        </div>
         <div class="m-sub">
           <van-rate :model-value="merchant.rating ?? 0" readonly allow-half size="12" />
           <span>{{ merchant.rating != null ? `${merchant.rating} 分` : '暂无评分' }}</span>
           <i class="dot" />
           <span>配送费 ¥{{ money(merchant.deliveryFee) }}</span>
+          <template v-if="merchant.openTime && merchant.closeTime">
+            <i class="dot" />
+            <span>{{ merchant.openTime }}-{{ merchant.closeTime }}</span>
+          </template>
         </div>
         <div class="m-sub m-addr">
           <van-icon name="location-o" />
@@ -212,9 +219,22 @@ onMounted(load)
   gap: 6px;
   justify-content: center;
 }
+.m-name-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
 .m-name {
   font-size: var(--text-2xl);
   font-weight: 700;
+}
+.m-closed-tag {
+  font-size: 11px;
+  font-weight: 600;
+  color: #64748b;
+  background: #e2e8f0;
+  padding: 1px 6px;
+  border-radius: 4px;
 }
 .m-sub {
   font-size: var(--text-sm);

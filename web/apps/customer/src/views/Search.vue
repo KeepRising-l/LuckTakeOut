@@ -67,7 +67,7 @@ onMounted(() => {
           <template #loading><van-icon name="shop-o" /></template>
         </van-image>
         <div class="m-info">
-          <div class="m-name serif">{{ m.name }}</div>
+          <div class="m-name">{{ m.name }}</div>
           <div class="m-rate">
             <van-rate :model-value="m.rating ?? 0" readonly allow-half size="11" />
             <span>{{ m.rating != null ? `${m.rating} 分` : '暂无评分' }}</span>

@@ -126,7 +126,7 @@ function checkout(merchantId: number) {
 }
 .g-name {
   flex: 1;
-  font-family: var(--font-serif);
+  font-family: var(--font-sans); font-weight: 700;
 }
 .g-del {
   color: var(--ink-3);

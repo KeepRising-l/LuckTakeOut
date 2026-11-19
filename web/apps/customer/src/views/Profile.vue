@@ -39,7 +39,7 @@ onMounted(() => {
         </van-image>
       </div>
       <div class="u-info">
-        <div class="u-name serif">{{ auth.user?.nickname || '未登录' }}</div>
+        <div class="u-name">{{ auth.user?.nickname || '未登录' }}</div>
         <div class="u-phone">{{ auth.user?.phone || '' }}</div>
       </div>
       <div class="u-badge">干饭人</div>

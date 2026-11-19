@@ -394,3 +394,59 @@ class RecommendTest(TestCase):
         self.assertEqual(draft.merchant, self.merchant)
         self.assertEqual(draft.items.count(), 1)
         self.assertEqual(draft.items.first().product.name, '招牌套餐')
+
+
+class AiSessionAndMockEnhancementTest(TestCase):
+    """验证草稿字段完整性、本轮草稿隔离、超 20 条消息上下文截取与离线 Mock 能力。"""
+
+    def setUp(self):
+        self.auth_user, self.customer = make_customer('ai_enh', '增强测试顾客', '13800000041')
+        self.token = make_token(self.auth_user)
+        self.merchant = make_merchant('ai_enh_shop', '川香小馆')
+        self.p1 = ProductInfo.objects.create(
+            merchant=self.merchant, name='招牌川菜套餐', price=Decimal('32.80'), stock=20, status=10,
+        )
+        self.p2 = ProductInfo.objects.create(
+            merchant=self.merchant, name='水煮肉片', price=Decimal('28.00'), stock=20, status=10,
+        )
+        self.session = ChatSession.objects.create(customer=self.customer, status=10)
+
+    def _chat(self, message):
+        return self.client.post(
+            '/api/v1/ai/chat',
+            data=json.dumps({'sessionId': self.session.id, 'message': message}),
+            content_type='application/json',
+            HTTP_AUTHORIZATION=f'Bearer {self.token}',
+        ).json()
+
+    def test_mock_matches_specific_dish_quantity_and_remark(self):
+        with self.settings(LLM_API_KEY=''):
+            body = self._chat('我想吃川香小馆的水煮肉片2份，不要香菜')
+        self.assertEqual(body['code'], '00000')
+        draft = body['data']['draft']
+        self.assertIsNotNone(draft)
+        self.assertEqual(draft['merchantName'], '川香小馆')
+        self.assertEqual(draft['merchant'], '川香小馆')
+        self.assertEqual(draft['remark'], '不要香菜')
+        self.assertEqual(draft['items'][0]['name'], '水煮肉片')
+        self.assertEqual(draft['items'][0]['quantity'], 2)
+
+    def test_non_order_turn_does_not_reattach_old_pending_draft(self):
+        with self.settings(LLM_API_KEY=''):
+            first = self._chat('来一份川香小馆的水煮肉片')
+            self.assertIsNotNone(first['data']['draft'])
+            second = self._chat('你能做什么')
+            self.assertIsNone(second['data']['draft'])
+
+    def test_long_session_keeps_latest_messages(self):
+        from .agent import _build_messages
+        from .models import ChatMessage
+
+        for i in range(12):
+            ChatMessage.objects.create(session=self.session, role='user', content=f'旧问题{i}')
+            ChatMessage.objects.create(session=self.session, role='assistant', content=f'旧回答{i}')
+        ChatMessage.objects.create(session=self.session, role='user', content='最新第25条消息')
+        msgs = _build_messages(self.session)
+        self.assertEqual(msgs[-1]['content'], '最新第25条消息')
+        self.assertEqual(len(msgs), 21)  # 1 system + 20 recent history
+

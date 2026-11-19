@@ -166,7 +166,10 @@ onMounted(async () => {
 <template>
   <div class="ai-panel">
     <div v-if="closable" class="panel-head">
-      <span class="ph-title serif">AI 点餐助手</span>
+      <div class="ph-content">
+        <span class="ph-title">AI 点餐助手</span>
+        <span class="ph-tag">极速配餐</span>
+      </div>
       <van-icon name="cross" class="ph-close" @click="emit('close')" />
     </div>
 
@@ -178,24 +181,41 @@ onMounted(async () => {
         <div class="bubble-wrap">
           <div class="bubble">{{ m.text }}</div>
           <div v-if="m.draft" class="draft-card">
-            <div class="d-head"><van-icon name="shop-o" /> {{ m.draft.merchantName }} · 订单确认</div>
-            <div v-for="(it, k) in m.draft.items" :key="k" class="d-item">
-              <span>{{ it.name }} x{{ it.quantity }}</span>
-              <span v-if="it.price != null" class="d-item-price">¥{{ money(it.price * it.quantity) }}</span>
+            <div class="d-head">
+              <div class="d-head-left">
+                <van-icon name="shop-o" class="d-shop-icon" />
+                <span class="d-shop-name">{{ m.draft.merchantName || m.draft.merchant }}</span>
+              </div>
+              <span class="d-head-badge">点餐草稿</span>
+            </div>
+            <div class="d-items-list">
+              <div v-for="(it, k) in m.draft.items" :key="k" class="d-item">
+                <span class="d-item-name">{{ it.name }} <em class="d-item-qty">×{{ it.quantity }}</em></span>
+                <span v-if="it.price != null" class="d-item-price">¥{{ money(it.price * it.quantity) }}</span>
+              </div>
             </div>
             <div class="d-addr" v-if="m.draft.address">
-              <van-icon name="location-o" /> 送至：{{ m.draft.address }}
+              <van-icon name="location-o" class="d-addr-icon" />
+              <span class="d-addr-text">送至：{{ m.draft.address }}</span>
+            </div>
+            <div class="d-addr" v-if="m.draft.remark">
+              <van-icon name="notes-o" class="d-addr-icon" />
+              <span class="d-addr-text">备注：{{ m.draft.remark }}</span>
             </div>
             <div class="d-foot">
-              <span class="d-total">合计 <em>¥{{ money(m.draft.total) }}</em></span>
+              <div class="d-total-wrap">
+                <span class="d-total-label">合计</span>
+                <span class="d-total-val"><small>¥</small>{{ money(m.draft.total) }}</span>
+              </div>
               <van-button
                 size="small"
                 type="primary"
                 round
+                class="d-confirm-btn"
                 :disabled="m.confirmed"
                 @click="confirmDraft(m)"
               >
-                {{ m.confirmed ? '已下单' : '确认下单' }}
+                {{ m.confirmed ? '已支付下单' : '确认并支付' }}
               </van-button>
             </div>
           </div>
@@ -203,13 +223,30 @@ onMounted(async () => {
       </div>
       <div v-if="sending" class="msg-row ai">
         <div class="avatar ai"><van-icon name="service-o" /></div>
-        <div class="bubble-wrap"><div class="bubble typing">正在思考… {{ thinkingSeconds > 3 ? `${thinkingSeconds}s` : '' }}</div></div>
+        <div class="bubble-wrap">
+          <div class="bubble typing">
+            <span class="typing-dot"></span>
+            <span>AI 正在帮您智能配餐… {{ thinkingSeconds > 2 ? `${thinkingSeconds}s` : '' }}</span>
+          </div>
+        </div>
       </div>
     </div>
 
     <div class="input-bar">
-      <van-field v-model="input" placeholder="想吃什么？告诉我～" @keyup.enter="send()" />
-      <van-button type="primary" round :disabled="!input.trim()" @click="send()">发送</van-button>
+      <van-field
+        v-model="input"
+        placeholder="想吃什么？直接告诉我（如：来份黄焖鸡小份微辣）"
+        @keyup.enter="send()"
+      />
+      <van-button
+        type="primary"
+        round
+        class="send-btn"
+        :disabled="!input.trim()"
+        @click="send()"
+      >
+        发送
+      </van-button>
     </div>
   </div>
 </template>
@@ -222,44 +259,67 @@ onMounted(async () => {
   min-height: 0;
   background: var(--canvas);
 }
+
 .panel-head {
   display: flex;
   align-items: center;
   justify-content: center;
   position: relative;
-  padding: 13px 16px 9px;
+  padding: 14px 16px 12px;
   border-bottom: 1px solid var(--hairline);
   background: var(--surface);
-  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  border-radius: 16px 16px 0 0;
 }
+
+.ph-content {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
 .ph-title {
-  font-size: var(--text-xl);
+  font-size: 16px;
   font-weight: 700;
-  letter-spacing: 0.5px;
+  color: var(--ink-1);
 }
+
+.ph-tag {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--brand-600);
+  background: var(--brand-50);
+  padding: 1px 6px;
+  border-radius: 4px;
+}
+
 .ph-close {
   position: absolute;
   right: 14px;
   top: 50%;
-  transform: translateY(-42%);
-  font-size: 19px;
+  transform: translateY(-50%);
+  font-size: 18px;
   color: var(--ink-3);
-  padding: 4px;
+  padding: 6px;
+  cursor: pointer;
 }
+
 .msg-list {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  padding: 14px var(--gutter);
+  padding: 16px var(--gutter);
 }
+
 .msg-row {
   display: flex;
-  gap: 9px;
+  gap: 10px;
   margin-bottom: 16px;
 }
+
 .msg-row.user {
   flex-direction: row-reverse;
 }
+
 .avatar {
   width: 36px;
   height: 36px;
@@ -268,119 +328,213 @@ onMounted(async () => {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 20px;
+  font-size: 19px;
 }
+
 .avatar.ai {
-  background: var(--brand-50);
-  color: var(--brand-600);
-  border: 1px solid var(--brand-100);
+  background: #fff5eb;
+  color: var(--brand-500);
+  border: 1px solid #ffe4cc;
 }
+
 .avatar.user {
-  background: var(--surface-3);
-  color: var(--ink-2);
+  background: #e2e8f0;
+  color: #334155;
 }
+
 .bubble-wrap {
-  max-width: 76%;
+  max-width: 78%;
   display: flex;
   flex-direction: column;
   gap: 8px;
 }
+
 .bubble {
   background: var(--surface);
   border: 1px solid var(--hairline);
-  border-radius: 4px var(--radius-md) var(--radius-md) var(--radius-md);
-  padding: 10px 13px;
-  font-size: var(--text-lg);
+  border-radius: 4px 14px 14px 14px;
+  padding: 10px 14px;
+  font-size: 14px;
   line-height: 1.55;
+  color: var(--ink-1);
   word-break: break-all;
   white-space: pre-wrap;
-  box-shadow: var(--shadow-1);
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
 }
+
 .msg-row.user .bubble {
-  background: linear-gradient(135deg, #ff8a3d, #f2570a);
+  background: var(--brand-500);
   border: none;
-  color: #fff;
-  border-radius: var(--radius-md) 4px var(--radius-md) var(--radius-md);
+  color: #fffaf5;
+  border-radius: 14px 4px 14px 14px;
+  box-shadow: 0 3px 10px rgba(217, 83, 47, 0.22);
 }
+
 .typing {
   color: var(--ink-3);
-  font-size: var(--text-md);
-}
-.draft-card {
-  background: var(--surface);
-  border-radius: var(--radius-md);
-  padding: 12px 14px;
-  border: 1px solid var(--brand-100);
-  box-shadow: var(--shadow-1);
-}
-.d-head {
-  font-size: var(--text-lg);
-  font-weight: 600;
+  font-size: 13px;
   display: flex;
   align-items: center;
-  gap: 5px;
+  gap: 6px;
+}
+
+.typing-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--brand-500);
+  display: inline-block;
+  animation: pulse 1s infinite alternate;
+}
+
+@keyframes pulse {
+  0% { opacity: 0.3; transform: scale(0.8); }
+  100% { opacity: 1; transform: scale(1.2); }
+}
+
+/* 点餐草稿卡片：暖杏食集小票/收据风 */
+.draft-card {
+  background: #fffdf9;
+  border-radius: 14px;
+  padding: 14px 14px 12px;
+  border: 1.5px dashed #d6c7b4;
+  box-shadow: 0 6px 18px rgba(68, 48, 30, 0.08);
+}
+
+.d-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   padding-bottom: 9px;
-  border-bottom: 1px dashed var(--hairline);
+  border-bottom: 1px dashed #e5d9ca;
 }
-.d-head .van-icon {
+
+.d-head-left {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--ink-1);
+}
+
+.d-shop-icon {
   color: var(--brand-500);
+  font-size: 16px;
 }
+
+.d-head-badge {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--brand-600);
+  background: var(--brand-50);
+  padding: 1px 6px;
+  border-radius: 4px;
+}
+
+.d-items-list {
+  padding: 6px 0;
+}
+
 .d-item {
   display: flex;
   justify-content: space-between;
+  align-items: center;
   gap: 12px;
-  font-size: var(--text-md);
-  padding: 6px 0;
+  font-size: 13px;
+  padding: 4px 0;
+}
+
+.d-item-name {
   color: var(--ink-2);
 }
+
+.d-item-qty {
+  font-style: normal;
+  color: var(--ink-3);
+  font-size: 12px;
+}
+
 .d-item-price {
   color: var(--ink-1);
-  font-weight: 600;
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
+
 .d-addr {
-  font-size: var(--text-sm);
-  color: var(--color-indigo);
+  font-size: 12px;
+  color: var(--ink-3);
   padding: 7px 0;
-  border-top: 1px dashed var(--hairline);
+  border-top: 1px dashed #e5d9ca;
   display: flex;
   align-items: center;
   gap: 4px;
 }
+
 .d-foot {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-top: 4px;
+  margin-top: 8px;
+  padding-top: 6px;
 }
-.d-total {
-  font-size: var(--text-md);
+
+.d-total-wrap {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
 }
-.d-total em {
-  color: var(--brand-600);
-  font-style: normal;
-  font-size: var(--text-2xl);
-  font-weight: 700;
+
+.d-total-label {
+  font-size: 12px;
+  color: var(--ink-3);
+}
+
+.d-total-val {
+  color: var(--brand-500);
+  font-size: 18px;
+  font-weight: 800;
   font-variant-numeric: tabular-nums;
 }
+
+.d-total-val small {
+  font-size: 12px;
+  font-weight: 600;
+  margin-right: 1px;
+}
+
+.d-confirm-btn {
+  background: var(--ink-1) !important;
+  border-color: var(--ink-1) !important;
+  color: #fffaf5 !important;
+  font-weight: 700;
+  padding: 0 16px;
+  box-shadow: 0 3px 10px rgba(35, 31, 29, 0.2);
+}
+
 .input-bar {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 9px var(--gutter) calc(9px + env(safe-area-inset-bottom));
+  gap: 8px;
+  padding: 10px var(--gutter) calc(10px + env(safe-area-inset-bottom));
   background: var(--surface);
   border-top: 1px solid var(--hairline);
 }
+
 .input-bar :deep(.van-field) {
-  background: var(--surface-2);
+  background: #f8fafc;
   border-radius: var(--radius-pill);
-  padding: 7px 14px;
+  padding: 8px 14px;
+  border: 1px solid #e2e8f0;
 }
+
 .input-bar :deep(.van-cell) {
   padding: 0 14px;
 }
-.input-bar .van-button {
-  padding: 0 18px;
-  font-weight: 600;
+
+.send-btn {
+  padding: 0 16px;
+  font-weight: 700;
+  flex-shrink: 0;
 }
 </style>

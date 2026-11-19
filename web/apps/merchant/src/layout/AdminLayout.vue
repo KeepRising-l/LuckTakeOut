@@ -99,7 +99,7 @@ async function onLogout() {
     <el-aside width="210px" class="aside">
       <div class="brand">
         <span class="brand-dot"></span>
-        <span class="serif">商户中心</span>
+        <span class="brand-text">商户管理工作台</span>
       </div>
       <el-menu :default-active="route.path" router class="menu">
         <el-menu-item v-for="m in menus" :key="m.path" :index="m.path">
@@ -175,8 +175,8 @@ async function onLogout() {
 <style scoped>
 .layout { height: 100%; }
 .aside {
-  background: var(--surface);
-  border-right: 1px solid var(--hairline);
+  background: #2b2523;
+  border-right: 1px solid #3c3431;
   display: flex;
   flex-direction: column;
 }
@@ -186,10 +186,11 @@ async function onLogout() {
   align-items: center;
   gap: 8px;
   padding: 0 20px;
+  font-family: var(--font-serif);
   font-size: 17px;
   font-weight: 700;
-  color: var(--brand-600);
-  border-bottom: 1px solid var(--hairline);
+  color: #f3b09c;
+  border-bottom: 1px solid rgba(255, 250, 245, 0.08);
 }
 .brand-dot {
   width: 10px;
@@ -197,11 +198,25 @@ async function onLogout() {
   border-radius: 50%;
   background: var(--brand-500);
 }
-.menu { border-right: none; flex: 1; }
+.menu {
+  border-right: none;
+  flex: 1;
+  background: transparent;
+  padding: 8px;
+}
+.menu :deep(.el-menu-item) {
+  color: #d6ccc2;
+  border-radius: 10px;
+  margin-bottom: 4px;
+}
+.menu :deep(.el-menu-item:hover) {
+  background: rgba(255, 250, 245, 0.08);
+  color: #fffaf5;
+}
 .menu :deep(.el-menu-item.is-active) {
-  background: var(--brand-50);
-  color: var(--brand-600);
-  border-right: 3px solid var(--brand-500);
+  background: var(--brand-500) !important;
+  color: #fffaf5 !important;
+  font-weight: 600;
 }
 .header {
   height: 60px;

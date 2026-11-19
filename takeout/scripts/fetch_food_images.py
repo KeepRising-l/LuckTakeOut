@@ -20,6 +20,11 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
+if hasattr(sys.stdout, 'reconfigure'):
+    sys.stdout.reconfigure(encoding='utf-8', errors='replace')
+if hasattr(sys.stderr, 'reconfigure'):
+    sys.stderr.reconfigure(encoding='utf-8', errors='replace')
+
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MEDIA_DIR = os.path.join(BASE_DIR, 'media', 'products')
 SOURCES_FILE = os.path.join(MEDIA_DIR, 'sources.json')
@@ -40,6 +45,22 @@ PINNED = {
     'fastfood/cola': 'File:Tumbler of cola with ice.jpg',
     'sushi/california_roll': 'File:California Rolls.JPG',
     'sushi/miso_soup': 'File:A bowl of miso soup.jpg',
+    # 新增 5 家商户的菜品与店招锁定
+    'dessert/logo': 'File:Mango Pomelo Sago Drink.jpg',
+    'dessert/yangzhi_ganlu': 'File:Mango pomelo sago.jpg',
+    'dessert/double_skin_milk': 'File:Double skin milk.jpg',
+    'bbq/logo': 'File:Lamb skewers, Iris, 183 Rue Saint-Martin, Paris 001.jpg',
+    'bbq/lamb_skewers': 'File:Lamb kebab skewer.jpg',
+    'bbq/grilled_eggplant': 'File:Grilled eggplant appetizer.jpg',
+    'fruit/logo': 'File:Fruktsallad (Fruit salad).jpg',
+    'fruit/fruit_bowl': 'File:Fruit Salad 4.jpg',
+    'fruit/watermelon': 'File:Slice of Watermelon from Wilson Farm, Lexington MA.jpg',
+    'breakfast/logo': 'File:Nangua Baozi (chinese dumplings).jpg',
+    'breakfast/steamed_bun': 'File:Llet de soja i baozi.jpg',
+    'breakfast/soy_milk': 'File:Soy milk (2).jpg',
+    'supper/logo': 'File:Beefchowfoon.jpg',
+    'supper/chow_fun': 'File:Beef chow fun.jpg',
+    'supper/crayfish': 'File:Spicy crayfish.jpg',
 }
 
 # shop -> {logo: 查询词, items: {文件名: 查询词}}
@@ -102,6 +123,41 @@ MANIFEST = {
             'unagi_don': 'unagi don eel rice',
             'sashimi': 'sashimi platter',
             'miso_soup': 'miso soup',
+        },
+    },
+    'dessert': {
+        'logo': 'dessert bakery shop',
+        'items': {
+            'yangzhi_ganlu': 'mango sago pomelo',
+            'double_skin_milk': 'milk pudding dessert',
+        },
+    },
+    'bbq': {
+        'logo': 'barbecue restaurant grill',
+        'items': {
+            'lamb_skewers': 'lamb skewers kebab',
+            'grilled_eggplant': 'roasted eggplant',
+        },
+    },
+    'fruit': {
+        'logo': 'fresh fruit shop',
+        'items': {
+            'fruit_bowl': 'fresh fruit salad bowl',
+            'watermelon': 'watermelon slice fresh',
+        },
+    },
+    'breakfast': {
+        'logo': 'traditional breakfast cafe',
+        'items': {
+            'steamed_bun': 'baozi steamed bun',
+            'soy_milk': 'soy milk bowl',
+        },
+    },
+    'supper': {
+        'logo': 'night market street food',
+        'items': {
+            'chow_fun': 'beef chow fun stir fried',
+            'crayfish': 'spicy crayfish',
         },
     },
 }

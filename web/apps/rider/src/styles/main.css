@@ -45,7 +45,8 @@ button {
 }
 
 .serif {
-  font-family: var(--font-serif);
+  font-family: var(--font-sans) !important;
+  font-weight: 700;
 }
 
 .tk-price {

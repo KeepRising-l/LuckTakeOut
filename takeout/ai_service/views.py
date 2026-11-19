@@ -36,7 +36,9 @@ def draft_to_dict(d):
         'draftId': d.id,
         'customer': d.customer.nickname,
         'merchant': d.merchant.name,
+        'merchantName': d.merchant.name,
         'address': d.address.detail if d.address else '',
+        'remark': d.remark or '',
         'total': float(d.total_amount),
         'status': d.status,
         'items': [
@@ -80,11 +82,18 @@ def chat(request):
     if not session:
         return fail('会话不存在，请先创建会话')
 
+    last_draft_id = (
+        session.drafts.order_by('-id').values_list('id', flat=True).first() or 0
+    )
     try:
         reply = run_agent(session, message)
     except Exception as e:  # noqa: BLE001
         return fail(f'AI 服务调用失败：{e}')
-    draft = session.drafts.filter(status=OrderDraft.STATUS_PENDING).order_by('-id').first()
+    draft = (
+        session.drafts.filter(id__gt=last_draft_id, status=OrderDraft.STATUS_PENDING)
+        .order_by('-id')
+        .first()
+    )
     return ok({'reply': reply, 'draft': draft_to_dict(draft) if draft else None})
 
 

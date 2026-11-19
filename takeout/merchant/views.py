@@ -8,11 +8,13 @@ from django.views.decorators.http import require_http_methods
 from common.response import fail, ok
 
 from .models import MerchantInfo
+from .services import merchant_accepting_orders
 
 
 def merchant_to_dict(m):
-    """顾客端展示口径：名称、简介、评分（评价均值）、配送费；不含销量与距离。"""
+    """顾客端展示口径：名称、简介、评分（评价均值）、配送费、营业状态；不含销量与距离。"""
     rating = getattr(m, 'rating_avg', None)
+    accepting, _ = merchant_accepting_orders(m)
     return {
         'id': m.id,
         'name': m.name,
@@ -26,6 +28,9 @@ def merchant_to_dict(m):
         'phone': m.phone or '',
         'status': m.status,
         'categoryId': m.category_id,
+        'isOpen': accepting,
+        'openTime': m.open_time.strftime('%H:%M') if m.open_time else '',
+        'closeTime': m.close_time.strftime('%H:%M') if m.close_time else '',
     }
 
 

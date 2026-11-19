@@ -39,8 +39,8 @@ def merchant_to_dict(m):
         'categoryId': m.category_id,
         'status': m.status,
         'open': bool(m.is_open),
-        'openTime': m.open_time.strftime('%H:%M') if m.open_time else '09:00',
-        'closeTime': m.close_time.strftime('%H:%M') if m.close_time else '21:00',
+        'openTime': m.open_time.strftime('%H:%M') if m.open_time else '',
+        'closeTime': m.close_time.strftime('%H:%M') if m.close_time else '',
         'createTime': m.create_time.strftime('%Y-%m-%d %H:%M:%S') if m.create_time else '',
     }
 
@@ -113,6 +113,8 @@ def current(request):
 @require_http_methods(['PUT', 'POST'])
 @merchant_approved_required
 def update_info(request):
+    from datetime import datetime
+
     data = get_json(request)
     m = request.merchant
     if data.get('name'):
@@ -125,6 +127,20 @@ def update_info(request):
         m.address = data.get('address') or ''
     if 'logo' in data and data.get('logo'):
         m.logo = data['logo']
+    if 'openTime' in data or 'closeTime' in data:
+        raw_open = (data.get('openTime') or '').strip()
+        raw_close = (data.get('closeTime') or '').strip()
+        if not raw_open and not raw_close:
+            m.open_time = None
+            m.close_time = None
+        elif not raw_open or not raw_close:
+            return fail_m('请同时填写开始与结束营业时间，或同时留空表示全天营业')
+        else:
+            try:
+                m.open_time = datetime.strptime(raw_open[:5], '%H:%M').time()
+                m.close_time = datetime.strptime(raw_close[:5], '%H:%M').time()
+            except ValueError:
+                return fail_m('营业时间格式不正确，请使用 HH:MM')
     m.save()
     return ok_m(merchant_to_dict(m))
 

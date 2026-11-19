@@ -69,7 +69,7 @@ onMounted(load)
         <template #loading><van-icon name="goods-o" /></template>
       </van-image>
       <div class="body">
-        <div class="name serif">{{ product.name }}</div>
+        <div class="name">{{ product.name }}</div>
         <div class="desc">{{ product.description }}</div>
         <div class="tags" v-if="product.tags?.length">
           <span v-for="t in product.tags" :key="t" class="tag">{{ t }}</span>

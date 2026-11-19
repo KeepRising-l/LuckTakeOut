@@ -63,6 +63,21 @@ class MerchantDisplayTest(TestCase):
         resp = self.client.get(f'/api/v1/merchants/{self.merchant.id}')
         self.assertEqual(resp.json()['data']['deliveryFee'], 2.0)
 
+    def test_merchant_update_info_saves_business_hours(self):
+        token = make_merchant_token(self.merchant.auth_user)
+        resp = self.client.put(
+            '/api/merchant/info',
+            data=json.dumps({'openTime': '08:30', 'closeTime': '22:00'}),
+            content_type='application/json',
+            HTTP_AUTHORIZATION=f'Bearer {token}',
+        )
+        self.assertEqual(resp.json()['code'], '00000')
+        self.assertEqual(resp.json()['data']['openTime'], '08:30')
+        self.assertEqual(resp.json()['data']['closeTime'], '22:00')
+        self.merchant.refresh_from_db()
+        self.assertEqual(self.merchant.open_time.strftime('%H:%M'), '08:30')
+        self.assertEqual(self.merchant.close_time.strftime('%H:%M'), '22:00')
+
 
 class MerchantOnboardingTest(TestCase):
     """商户注册与入驻申请、查看审核状态、未过审商户的经营门槛（F-B-01/F-B-03/R3）。"""

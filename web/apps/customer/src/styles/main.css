@@ -1,7 +1,5 @@
 /* ============================================================
-   LuckTakeOut 顾客端全局样式
-   设计令牌与 Vant 换肤：main.ts 已引入 @takeout/shared/design/vant-theme.css
-   本文件只放全局基础样式与少量全局工具类；页面样式一律走 scoped。
+   LuckTakeOut 顾客端全局样式 (oil-ui 优化版)
    ============================================================ */
 
 * {
@@ -17,20 +15,20 @@ body {
 
 body {
   font-family: var(--font-sans);
-  /* 桌面端预览时，画布外露出一圈更深的暖米色，衬托移动画布 */
-  background: #efe8db;
+  /* 桌面端预览时，画布外露出一圈温润亚麻底色，柔和衬托移动画布 */
+  background: #ece6dc;
   color: var(--ink-1);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
 
 #app {
-  max-width: 750px;
+  max-width: 500px;
   margin: 0 auto;
   min-height: 100vh;
   background: var(--canvas);
   position: relative;
-  box-shadow: 0 0 40px rgba(122, 66, 18, 0.06);
+  box-shadow: 0 20px 50px -12px rgba(68, 48, 30, 0.14);
 }
 
 img {
@@ -43,27 +41,23 @@ button {
 
 ::selection {
   background: var(--brand-100);
-  color: var(--brand-800);
+  color: var(--brand-900);
 }
 
 /* ---------- 全局工具类 ---------- */
-.serif {
-  font-family: var(--font-serif);
-}
-
 .tk-price {
-  color: var(--brand-600);
+  color: var(--brand-500);
   font-variant-numeric: tabular-nums;
   font-weight: 700;
 }
 
-/* 列表入场：错开渐显（配合页面内 style 绑定 --i 延迟） */
+/* 列表入场微动效：顺滑轻盈 */
 @keyframes tk-rise {
-  from {
+  0% {
     opacity: 0;
     transform: translateY(8px);
   }
-  to {
+  100% {
     opacity: 1;
     transform: none;
   }
@@ -71,17 +65,24 @@ button {
 
 .tk-rise {
   animation: tk-rise var(--dur-base) var(--ease-spring) both;
-  animation-delay: calc(var(--i, 0) * 0.05s);
+  animation-delay: calc(var(--i, 0) * 0.04s);
 }
 
-/* 按压反馈统一挂到可点元素 */
+/* 触控反馈：轻微回弹缩放 */
 .van-button:active,
 .tk-pressable:active {
-  transform: scale(0.97);
+  transform: scale(0.98);
   transition: transform var(--dur-fast) var(--ease-spring);
 }
 
-/* 桌面端预览时隐藏滚动条噪音，保留滚动能力 */
+/* 淘汰旧宋体衬线：将 legacy .serif 映射为利落现代加粗黑体 */
+.serif {
+  font-family: var(--font-sans) !important;
+  font-weight: 700;
+  letter-spacing: -0.2px;
+}
+
+/* 桌面端滚动条美化 */
 @media (min-width: 751px) {
   ::-webkit-scrollbar {
     width: 6px;

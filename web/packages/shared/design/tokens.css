@@ -1,55 +1,55 @@
 /* ============================================================
    LuckTakeOut 设计系统 · 设计令牌 Design Tokens
-   主题名：烟火食味（Warm Kitchen）
+   主题名：暖杏食集（Warm Editorial Bistro · 方案 B）
    位置：packages/shared/design/tokens.css
    说明：三端（顾客 H5 / 商户端 / 骑手端）共享的唯一真源。
-        组件样式只允许引用本文件变量，禁止写死色值/字号/圆角。
    ============================================================ */
 
 :root {
-  /* ---------- 品牌色 · 食味橙 ---------- */
-  --brand-50: #fff3e8;
-  --brand-100: #ffe2c8;
-  --brand-200: #ffc498;
-  --brand-300: #ffa366;
-  --brand-400: #ff863d;
-  --brand-500: #ff6f1c; /* 品牌主色：食欲暖橙 */
-  --brand-600: #f2570a; /* 按压态 / 价格强调 */
-  --brand-700: #c74406;
-  --brand-800: #9c370b;
-  --brand-900: #7a2d0b;
+  /* ---------- 品牌色 · 赤陶焦糖橙（低饱和高级暖色，极衬美食摄影） ---------- */
+  --brand-50: #fbeae5;
+  --brand-100: #f6d5cb;
+  --brand-200: #ecb19f;
+  --brand-300: #e48a6f;
+  --brand-400: #df6b49;
+  --brand-500: #d9532f; /* 品牌主色：赤陶焦糖橙 */
+  --brand-600: #c04523; /* 按压态 / 价格强调 */
+  --brand-700: #9f361a;
+  --brand-800: #7f2b15;
+  --brand-900: #632211;
 
-  /* 语义别名（业务用这一层，不直接用色阶） */
+  /* 语义别名 */
   --color-primary: var(--brand-500);
   --color-primary-pressed: var(--brand-600);
   --color-primary-soft: var(--brand-50);
 
   /* ---------- 餐饮语义色 ---------- */
-  --color-fresh: #3fa36a; /* 葱绿：新鲜 / 成功 / 已送达 */
-  --color-fresh-soft: #e9f6ee;
-  --color-wheat: #e8a213; /* 麦芽金：促销 / 提醒 / 默认地址 */
-  --color-wheat-soft: #fcf3de;
-  --color-tomato: #e04b33; /* 番茄红：待支付 / 取消 / 危险操作 */
-  --color-tomato-soft: #fdece8;
-  --color-indigo: #3a7ca5; /* 靛蓝：配送中 / 进行中 / 信息 */
-  --color-indigo-soft: #eaf3f9;
+  --color-fresh: #2f855a; /* 橄榄青：新鲜 / 成功 / 已送达 */
+  --color-fresh-soft: #ecf7f1;
+  --color-wheat: #d97706; /* 琥珀金：提醒 / 默认地址 */
+  --color-wheat-soft: #fef6e7;
+  --color-tomato: #dc2626; /* 番茄红：待支付 / 取消 / 危险操作 */
+  --color-tomato-soft: #fef2f2;
+  --color-indigo: #2563eb; /* 靛蓝：配送中 / 进行中 / 信息 */
+  --color-indigo-soft: #eff6ff;
 
-  /* ---------- 暖中性色 · 纸感米灰 ---------- */
-  --canvas: #faf5ee; /* 页面底色 */
-  --surface: #ffffff; /* 卡片 / 浮层 */
-  --surface-2: #f7f0e4; /* 输入框 / 次级填充 */
-  --surface-3: #f1e7d6; /* 选中态 / 分区底 */
-  --ink-1: #322820; /* 主文字（对白底 11.6:1） */
-  --ink-2: #7a6a58; /* 次文字（对白底 5.4:1） */
-  --ink-3: #8a7866; /* 辅助文字（对白底 4.6:1，达标最小字号 12px） */
-  --ink-4: #c4b5a3; /* 装饰文字 / 禁用 */
-  --hairline: #efe3d0; /* 分割线 / 卡片描边 */
-  --hairline-strong: #e3d3ba;
+  /* ---------- 暖杏宣纸中性色（温润高级，凸显菜品真实色泽） ---------- */
+  --canvas: #f8f5f0; /* 页面底色：暖宣纸米白 */
+  --surface: #ffffff; /* 卡片 / 浮层：纯净白 */
+  --surface-2: #f3ede4; /* 输入框 / 次级填充 */
+  --surface-3: #e7e0d6; /* 选中态 / 分区底 */
+  --ink-1: #231f1d; /* 主文字：深咖黑，高对比且温润 */
+  --ink-2: #44403c; /* 次文字：暖炭灰 */
+  --ink-3: #78716c; /* 辅助文字：暖石灰 */
+  --ink-4: #a8a29e; /* 装饰文字 / 禁用 */
+  --hairline: #ede7de; /* 分割线 / 卡片微边框 */
+  --hairline-strong: #dfd6ca;
 
   /* ---------- 字体 ---------- */
-  --font-sans: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB',
-    'Microsoft YaHei', 'Noto Sans SC', sans-serif;
-  --font-serif: 'Noto Serif SC', 'Songti SC', 'STSong', 'SimSun', serif; /* 品牌衬线：店名 / 标题 / 品牌字 */
+  --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'PingFang SC',
+    'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+  --font-serif: Georgia, 'Songti SC', 'Noto Serif SC', 'STSong', serif;
+  --font-display: Georgia, 'Songti SC', 'PingFang SC', serif;
 
   /* ---------- 字号 ---------- */
   --text-xs: 11px;
@@ -69,26 +69,26 @@
   --space-5: 20px;
   --space-6: 24px;
   --space-8: 32px;
-  --gutter: 12px; /* 移动端页面左右边距 */
+  --gutter: 14px; /* 移动端页面左右边距 */
 
   /* ---------- 圆角 ---------- */
-  --radius-sm: 8px;
-  --radius-md: 12px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
   --radius-lg: 16px;
   --radius-xl: 20px;
   --radius-pill: 999px;
 
-  /* ---------- 阴影（暖调，带橙棕染色，不用纯黑） ---------- */
-  --shadow-1: 0 1px 2px rgba(122, 66, 18, 0.05);
-  --shadow-2: 0 4px 14px rgba(122, 66, 18, 0.08);
-  --shadow-3: 0 10px 30px rgba(122, 66, 18, 0.12);
-  --shadow-brand: 0 6px 16px rgba(255, 111, 28, 0.3);
+  /* ---------- 暖调柔和微阴影 ---------- */
+  --shadow-1: 0 2px 6px rgba(68, 48, 30, 0.04), 0 1px 2px rgba(68, 48, 30, 0.02);
+  --shadow-2: 0 6px 16px -2px rgba(68, 48, 30, 0.07), 0 2px 6px -1px rgba(68, 48, 30, 0.03);
+  --shadow-3: 0 14px 30px -6px rgba(68, 48, 30, 0.11);
+  --shadow-brand: 0 6px 18px -3px rgba(217, 83, 47, 0.30);
 
   /* ---------- 动效 ---------- */
-  --ease-spring: cubic-bezier(0.2, 0.8, 0.25, 1);
-  --dur-fast: 0.16s;
-  --dur-base: 0.24s;
-  --dur-slow: 0.4s;
+  --ease-spring: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-fast: 0.15s;
+  --dur-base: 0.25s;
+  --dur-slow: 0.35s;
 }
 
 /* 数字统一表格数字，价格/统计不跳动 */

@@ -48,6 +48,8 @@ async function save() {
       phone: form.phone,
       address: form.address,
       description: form.description,
+      openTime: form.openTime,
+      closeTime: form.closeTime,
     })
     auth.setAvatar(logo.value)
     ElMessage.success('保存成功')
@@ -117,7 +119,12 @@ onMounted(load)
           <el-input v-model="form.description" type="textarea" :rows="3" maxlength="200" />
         </el-form-item>
         <el-form-item label="营业时间">
-          <span class="time-text">{{ form.openTime || '--:--' }} ~ {{ form.closeTime || '--:--' }}</span>
+          <div class="time-row">
+            <el-input v-model="form.openTime" placeholder="06:00" style="width: 110px" maxlength="5" clearable />
+            <span class="time-sep">至</span>
+            <el-input v-model="form.closeTime" placeholder="23:59" style="width: 110px" maxlength="5" clearable />
+            <span class="time-hint">（HH:MM，留空表示全天营业，支持跨天如 20:00 至 02:00）</span>
+          </div>
         </el-form-item>
         <el-form-item label="营业状态">
           <el-switch v-model="open" active-text="营业中" inactive-text="已打烊" @change="onOpenChange" />
@@ -134,5 +141,7 @@ onMounted(load)
 .logo-row { display: flex; align-items: center; gap: 16px; }
 .logo-title { font-size: 15px; font-weight: 600; }
 .logo-sub { font-size: 12px; color: #909399; margin-top: 4px; }
-.time-text { color: #606266; }
+.time-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.time-sep { color: #606266; }
+.time-hint { font-size: 12px; color: #909399; }
 </style>

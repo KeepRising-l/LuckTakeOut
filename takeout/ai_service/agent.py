@@ -37,11 +37,11 @@ MAX_STEPS = 8
 
 def _build_messages(session):
     messages = [{'role': 'system', 'content': SYSTEM_PROMPT}]
-    history = (
+    recent = list(
         session.messages.filter(role__in=['user', 'assistant'])
-        .exclude(content='').order_by('id')[:20]
+        .exclude(content='').order_by('-id')[:20]
     )
-    for m in history:
+    for m in reversed(recent):
         messages.append({'role': m.role, 'content': m.content})
     return messages
 
