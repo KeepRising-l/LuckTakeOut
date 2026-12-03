@@ -6,6 +6,7 @@ const router = createRouter({
   routes: [
     { path: '/login', component: () => import('@/views/Login.vue'), meta: { title: '登录' } },
     { path: '/', component: () => import('@/views/Home.vue'), meta: { title: '首页', tabbar: true } },
+    { path: '/home', redirect: '/' },
     { path: '/search', component: () => import('@/views/Search.vue'), meta: { title: '搜索' } },
     { path: '/shop/:id', component: () => import('@/views/Merchant.vue'), meta: { title: '商家' } },
     { path: '/product/:id', component: () => import('@/views/ProductDetail.vue'), meta: { title: '商品详情' } },

@@ -43,7 +43,8 @@ async function doLogin() {
     const res = await authApi.login(phone.value, code.value)
     auth.setLogin(res.accessToken, res.user)
     showSuccessToast('登录成功')
-    router.replace('/home')
+    const redirect = router.currentRoute.value.query.redirect
+    router.replace(typeof redirect === 'string' && redirect.startsWith('/') ? redirect : '/')
   } catch (e) {
     showToast((e as Error).message)
   } finally {
