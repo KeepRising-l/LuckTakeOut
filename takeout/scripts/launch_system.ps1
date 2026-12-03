@@ -87,13 +87,33 @@ if ($null -eq $NpmCmd) {
 $NpmVer = & npm -v 2>&1
 Write-Host "  [√] npm 包管理器正常: v$NpmVer" -ForegroundColor Green
 
-# 1.3 检查前端构建产物（缺失则自动构建）
+# 1.3 检查前端构建产物（缺失或源码较 dist 更新时自动重新构建）
 $CustDist = Join-Path $ProjectRoot "web\apps\customer\dist\index.html"
 $MerchDist = Join-Path $ProjectRoot "web\apps\merchant\dist\index.html"
 $RiderDist = Join-Path $ProjectRoot "web\apps\rider\dist\index.html"
 
-if (-not ((Test-Path $CustDist) -and (Test-Path $MerchDist) -and (Test-Path $RiderDist))) {
-    Write-Host "  [!] 检测到前端三端构建产物未就绪，正在自动构建前端..." -ForegroundColor Yellow
+$DistMissing = -not ((Test-Path $CustDist) -and (Test-Path $MerchDist) -and (Test-Path $RiderDist))
+$DistStale = $false
+if (-not $DistMissing) {
+    $OldestDistTime = @(
+        (Get-Item $CustDist).LastWriteTime,
+        (Get-Item $MerchDist).LastWriteTime,
+        (Get-Item $RiderDist).LastWriteTime
+    ) | Sort-Object | Select-Object -First 1
+    $SrcFiles = Get-ChildItem -Path (Join-Path $ProjectRoot "web\apps"), (Join-Path $ProjectRoot "web\packages") -Recurse -File -ErrorAction SilentlyContinue |
+        Where-Object { $_.FullName -notmatch '\\dist\\|\\node_modules\\' }
+    $NewerSrc = $SrcFiles | Where-Object { $_.LastWriteTime -gt $OldestDistTime } | Select-Object -First 1
+    if ($null -ne $NewerSrc) {
+        $DistStale = $true
+    }
+}
+
+if ($DistMissing -or $DistStale) {
+    if ($DistMissing) {
+        Write-Host "  [!] 检测到前端三端构建产物未就绪，正在自动构建前端..." -ForegroundColor Yellow
+    } else {
+        Write-Host "  [!] 检测到前端源码已更新，正在自动重新构建前端..." -ForegroundColor Yellow
+    }
     Push-Location (Join-Path $ProjectRoot "web")
     if (-not (Test-Path "node_modules")) {
         Write-Host "      正在执行 npm install 安装前端依赖..." -ForegroundColor Yellow
@@ -113,7 +133,7 @@ if (-not ((Test-Path $CustDist) -and (Test-Path $MerchDist) -and (Test-Path $Rid
     Pop-Location
     Write-Host "  [√] 前端三端构建产物 (顾客端/商户端/骑手端) 自动构建完成" -ForegroundColor Green
 } else {
-    Write-Host "  [√] 前端三端静态构建产物已就绪" -ForegroundColor Green
+    Write-Host "  [√] 前端三端静态构建产物已是最新" -ForegroundColor Green
 }
 Write-Host ""
 
@@ -158,6 +178,16 @@ if ($NeedImport) {
 
 $DbSummary = & $PythonExe -c "import os, sys, django; sys.path.insert(0, 'takeout'); os.environ['DJANGO_SETTINGS_MODULE']='config.settings'; django.setup(); from merchant.models import MerchantInfo; from product.models import ProductInfo; from order.models import OrderInfo; print(f'{MerchantInfo.objects.count()} 家商户 / {ProductInfo.objects.count()} 道菜品 / {OrderInfo.objects.count()} 笔历史订单')" 2>&1
 Write-Host "  [√] 数据库状态正常: $DbSummary" -ForegroundColor Green
+
+Push-Location (Join-Path $ProjectRoot "takeout")
+& $PythonExe manage.py check --fail-level WARNING | Out-Null
+$SysCheckCode = $LASTEXITCODE
+Pop-Location
+if ($SysCheckCode -ne 0) {
+    Write-Host "  [X] Django 系统配置自检未通过，请运行 manage.py check 排查！" -ForegroundColor Red
+    exit 1
+}
+Write-Host "  [√] Django 系统自检通过 (manage.py check: 0 问题)" -ForegroundColor Green
 Write-Host ""
 
 # ----------------------------------------------------------------------
@@ -225,7 +255,7 @@ $DocContent = @"
 三、答辩与实机演示黄金流程（3 分钟全闭环）
 ------------------------------------------------------------------------
 步骤 1 [顾客端 AI 点餐]:
-       打开 http://127.0.0.1:8091/ 登录顾客端 -> 点击顶部搜索栏右侧「✦ AI点餐」（或右下角 AI 悬浮球）
+       打开 http://127.0.0.1:8091/ 登录顾客端 -> 点击顶部搜索栏右侧「✦ AI 选餐」（或右下角 AI 悬浮球）
        -> 输入：「我想吃川香小馆的水煮肉片，不要香菜」
        -> AI 自动核对数据库价格与库存，生成「点餐草稿卡片」（水煮肉片 ¥28.00，备注：不要香菜）
        -> 点击卡片上的【确认并支付】（自动完成行锁扣减库存与模拟支付）。
@@ -245,7 +275,7 @@ $DocContent = @"
 
 步骤 5 [数据看板与运营审计]:
        在商户端「数据看板」查看 ECharts 实时营业额趋势与热销菜品；
-       打开 http://127.0.0.1:8091/admin/ 登录 platform (密码 platform123) -> 查看「操作日志 (Operation logs)」中 actor_role='ai' 的全套审计记录。
+       打开 http://127.0.0.1:8091/admin/ 登录 platform (密码 platform123) -> 在「运营总览」查看平台成交额、商户审核与「AI 操作审计日志」（actor_role='ai'）。
 
 
 四、AI 点餐助手常用测试话术（支持在线大模型与离线内置 Mock 双模式）
@@ -328,6 +358,8 @@ $Endpoints = @(
     @{ Name = "商户端管理工作台"; Url = "http://127.0.0.1:8091/merchant/" },
     @{ Name = "骑手端配送工作台"; Url = "http://127.0.0.1:8091/rider/" },
     @{ Name = "平台运营管理后台"; Url = "http://127.0.0.1:8091/admin/login/" },
+    @{ Name = "运营台食集样式表"; Url = "http://127.0.0.1:8091/static/admin/css/warm_bistro_admin.css" },
+    @{ Name = "美食图片静态资源"; Url = "http://127.0.0.1:8091/media/products/sichuan/shuizhu_pork.jpg" },
     @{ Name = "后端商户列表接口"; Url = "http://127.0.0.1:8091/api/v1/merchants/nearby" }
 )
 
@@ -347,11 +379,19 @@ foreach ($ep in $Endpoints) {
     }
 }
 
+if (-not $AllPassed) {
+    Write-Host ""
+    Write-Host "  [X] 部分页面或接口未通过启动校验，请查看上方失败项！" -ForegroundColor Red
+    if ($null -ne $ServerProc -and -not $ServerProc.HasExited) {
+        Stop-Process -Id $ServerProc.Id -Force -ErrorAction SilentlyContinue
+    }
+    exit 1
+}
+
 if ($VerifyAndExit) {
     if ($null -ne $ServerProc -and -not $ServerProc.HasExited) {
         Stop-Process -Id $ServerProc.Id -Force -ErrorAction SilentlyContinue
     }
-    if (-not $AllPassed) { exit 1 }
     Write-Host "  [√] VerifyAndExit 模式验证全部通过，已清理测试服务进程。" -ForegroundColor Green
     exit 0
 }
