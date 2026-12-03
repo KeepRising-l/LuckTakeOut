@@ -1,0 +1,61 @@
+{% load ops_dashboard %}
+{% get_platform_stats as nav_stats %}
+<nav class="bistro-sidebar" id="bistro-sidebar" aria-label="平台运营导航">
+  <div class="bistro-sb-group">
+    <div class="bistro-sb-title">工作台</div>
+    <a class="bistro-sb-item {% if request.path == '/admin/' %}active{% endif %}" href="{% url 'admin:index' %}">
+      <span>运营总览</span>
+    </a>
+  </div>
+
+  <div class="bistro-sb-group">
+    <div class="bistro-sb-title">商户与骑手</div>
+    <a class="bistro-sb-item {% if '/admin/merchant/merchantinfo/' in request.path %}active{% endif %}" href="{% url 'admin:merchant_merchantinfo_changelist' %}">
+      <span>商户入驻与店铺</span>
+      {% if nav_stats.pending_merchant_count %}
+        <span class="bistro-sb-badge">{{ nav_stats.pending_merchant_count }}</span>
+      {% endif %}
+    </a>
+    <a class="bistro-sb-item {% if '/admin/merchant/merchantcategory/' in request.path %}active{% endif %}" href="{% url 'admin:merchant_merchantcategory_changelist' %}">
+      <span>商户品类管理</span>
+    </a>
+    <a class="bistro-sb-item {% if '/admin/delivery/rider/' in request.path %}active{% endif %}" href="{% url 'admin:delivery_rider_changelist' %}">
+      <span>骑手账号管理</span>
+    </a>
+  </div>
+
+  <div class="bistro-sb-group">
+    <div class="bistro-sb-title">交易与监管</div>
+    <a class="bistro-sb-item {% if '/admin/order/orderinfo/' in request.path %}active{% endif %}" href="{% url 'admin:order_orderinfo_changelist' %}">
+      <span>全平台订单</span>
+      {% if nav_stats.refunding_count %}
+        <span class="bistro-sb-badge">{{ nav_stats.refunding_count }}</span>
+      {% endif %}
+    </a>
+    <a class="bistro-sb-item {% if '/admin/product/productinfo/' in request.path %}active{% endif %}" href="{% url 'admin:product_productinfo_changelist' %}">
+      <span>全站菜品监控</span>
+    </a>
+    <a class="bistro-sb-item {% if '/admin/payment/' in request.path %}active{% endif %}" href="{% url 'admin:payment_paymentrecord_changelist' %}">
+      <span>支付与退款流水</span>
+    </a>
+    <a class="bistro-sb-item {% if '/admin/review/review/' in request.path %}active{% endif %}" href="{% url 'admin:review_review_changelist' %}">
+      <span>顾客评价监管</span>
+    </a>
+    <a class="bistro-sb-item {% if '/admin/user/userinfo/' in request.path %}active{% endif %}" href="{% url 'admin:user_userinfo_changelist' %}">
+      <span>顾客档案管理</span>
+    </a>
+  </div>
+
+  <div class="bistro-sb-group">
+    <div class="bistro-sb-title">AI 审计与系统</div>
+    <a class="bistro-sb-item {% if '/admin/platform_ops/operationlog/' in request.path %}active{% endif %}" href="{% url 'admin:platform_ops_operationlog_changelist' %}?actor_role__exact=ai">
+      <span>AI 操作审计日志</span>
+    </a>
+    <a class="bistro-sb-item {% if '/admin/ai_service/orderdraft/' in request.path %}active{% endif %}" href="{% url 'admin:ai_service_orderdraft_changelist' %}">
+      <span>AI 点餐草稿</span>
+    </a>
+    <a class="bistro-sb-item {% if '/admin/platform_ops/notification/' in request.path %}active{% endif %}" href="{% url 'admin:platform_ops_notification_changelist' %}">
+      <span>站内信通知</span>
+    </a>
+  </div>
+</nav>

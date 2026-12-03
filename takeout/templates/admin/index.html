@@ -1,0 +1,250 @@
+{% extends "admin/base_site.html" %}
+{% load i18n static ops_dashboard %}
+
+{% block coltype %}colM{% endblock %}
+{% block bodyclass %}{{ block.super }} ops-home{% endblock %}
+{% block nav-breadcrumbs %}{% endblock %}
+{% block content_title %}{% endblock %}
+
+{% block content %}
+{% get_platform_stats as stats %}
+
+<div class="ops-workbench">
+  <!-- 顶部标题栏 -->
+  <div class="ops-page-head">
+    <div>
+      <h1>平台运营总览</h1>
+      <p>多商户外卖平台监管中枢 · 统一处理入驻审核、订单履约与受控 AI 审计</p>
+    </div>
+    <div class="ops-head-actions">
+      <a class="ops-btn primary" href="{% url 'admin:merchant_merchantinfo_changelist' %}?status__exact=10">
+        审核待入驻商户{% if stats.pending_merchant_count %}（{{ stats.pending_merchant_count }}）{% endif %}
+      </a>
+      <a class="ops-btn" href="{% url 'admin:delivery_rider_add' %}">+ 新增骑手账号</a>
+    </div>
+  </div>
+
+  <!-- 第一排：4 项核心指标卡 -->
+  <div class="ops-kpi-grid">
+    <a class="ops-kpi-card highlight" href="{% url 'admin:order_orderinfo_changelist' %}">
+      <span class="ops-kpi-label">平台累计成交额（已支付口径）</span>
+      <span class="ops-kpi-val">¥<span class="js-countup" data-target="{{ stats.revenue }}" data-decimals="2" data-delay="0">{{ stats.revenue }}</span></span>
+      <span class="ops-kpi-sub">累计全平台订单 {{ stats.order_count }} 笔{% if stats.refunding_count %} · {{ stats.refunding_count }} 笔退款中{% endif %}</span>
+    </a>
+    <a class="ops-kpi-card" href="{% url 'admin:merchant_merchantinfo_changelist' %}">
+      <span class="ops-kpi-label">已入驻商户</span>
+      <span class="ops-kpi-val"><span class="js-countup" data-target="{{ stats.approved_merchant_count }}" data-decimals="0" data-delay="70">{{ stats.approved_merchant_count }}</span> <small>/ <span class="js-countup" data-target="{{ stats.merchant_count }}" data-decimals="0" data-delay="70">{{ stats.merchant_count }}</span> 家</small></span>
+      <span class="ops-kpi-sub">{% if stats.pending_merchant_count %}有 {{ stats.pending_merchant_count }} 家待审核{% else %}全部入驻申请已处理完毕{% endif %}</span>
+    </a>
+    <a class="ops-kpi-card" href="{% url 'admin:user_userinfo_changelist' %}">
+      <span class="ops-kpi-label">注册顾客 / 在岗骑手</span>
+      <span class="ops-kpi-val"><span class="js-countup" data-target="{{ stats.user_count }}" data-decimals="0" data-delay="140">{{ stats.user_count }}</span> <small>/ <span class="js-countup" data-target="{{ stats.rider_count }}" data-decimals="0" data-delay="140">{{ stats.rider_count }}</span> 人</small></span>
+      <span class="ops-kpi-sub">在售菜品库 {{ stats.product_count }} 道 · 评价 {{ stats.review_count }} 条</span>
+    </a>
+    <a class="ops-kpi-card" href="{% url 'admin:platform_ops_operationlog_changelist' %}?actor_role__exact=ai">
+      <span class="ops-kpi-label">AI 工具审计调用</span>
+      <span class="ops-kpi-val"><span class="js-countup" data-target="{{ stats.ai_log_count }}" data-decimals="0" data-delay="210">{{ stats.ai_log_count }}</span> <small>次</small></span>
+      <span class="ops-kpi-sub">累计生成受控点餐草稿 {{ stats.draft_count }} 份</span>
+    </a>
+  </div>
+
+  <!-- 第二排：6 大业务功能卡片（人能一眼看懂的中文工作台） -->
+  <div class="ops-section-title">常用运营功能</div>
+  <div class="ops-module-grid">
+    <div class="ops-mod-card">
+      <div class="ops-mod-head">
+        <h3>商户入驻审核</h3>
+        {% if stats.pending_merchant_count %}<span class="ops-pill-warn">{{ stats.pending_merchant_count }} 待审</span>{% else %}<span class="ops-pill-ok">已清空</span>{% endif %}
+      </div>
+      <p>审批新注册商户入驻申请（支持批量通过/驳回并自动写审计日志），管理商户经营品类。</p>
+      <div class="ops-mod-links">
+        <a href="{% url 'admin:merchant_merchantinfo_changelist' %}?status__exact=10">待审核商户</a>
+        <a href="{% url 'admin:merchant_merchantinfo_changelist' %}">全部商户</a>
+        <a href="{% url 'admin:merchant_merchantcategory_changelist' %}">品类设置</a>
+      </div>
+    </div>
+
+    <div class="ops-mod-card">
+      <div class="ops-mod-head">
+        <h3>订单与履约监管</h3>
+        <span class="ops-pill-neutral">{{ stats.order_count }} 笔</span>
+      </div>
+      <p>全局查看全站订单流转进度、状态机日志、顾客催单与退款审核情况。</p>
+      <div class="ops-mod-links">
+        <a href="{% url 'admin:order_orderinfo_changelist' %}">全部订单</a>
+        <a href="{% url 'admin:order_orderstatuslog_changelist' %}">状态日志</a>
+        <a href="{% url 'admin:order_urgerecord_changelist' %}">催单记录</a>
+      </div>
+    </div>
+
+    <div class="ops-mod-card">
+      <div class="ops-mod-head">
+        <h3>骑手配送管理</h3>
+        <span class="ops-pill-neutral">{{ stats.rider_count }} 名</span>
+      </div>
+      <p>由平台统一创建与维护骑手账号、联系方式及在线接单状态。</p>
+      <div class="ops-mod-links">
+        <a href="{% url 'admin:delivery_rider_changelist' %}">骑手列表</a>
+        <a href="{% url 'admin:delivery_rider_add' %}">+ 新建骑手</a>
+      </div>
+    </div>
+
+    <div class="ops-mod-card">
+      <div class="ops-mod-head">
+        <h3>AI 点餐审计中心</h3>
+        <span class="ops-pill-accent">{{ stats.ai_log_count }} 条记录</span>
+      </div>
+      <p>追溯大模型每一次工具调用参数与执行结果，查看受控待确认草稿与对话记录。</p>
+      <div class="ops-mod-links">
+        <a href="{% url 'admin:platform_ops_operationlog_changelist' %}?actor_role__exact=ai">AI 审计流水</a>
+        <a href="{% url 'admin:ai_service_orderdraft_changelist' %}">点餐草稿</a>
+        <a href="{% url 'admin:ai_service_chatsession_changelist' %}">对话会话</a>
+      </div>
+    </div>
+
+    <div class="ops-mod-card">
+      <div class="ops-mod-head">
+        <h3>菜品与评价监管</h3>
+        <span class="ops-pill-neutral">{{ stats.product_count }} 道菜</span>
+      </div>
+      <p>抽查各商户在售菜品价格、库存状态及顾客提交的订单星级评价。</p>
+      <div class="ops-mod-links">
+        <a href="{% url 'admin:product_productinfo_changelist' %}">菜品列表</a>
+        <a href="{% url 'admin:review_review_changelist' %}">顾客评价</a>
+      </div>
+    </div>
+
+    <div class="ops-mod-card">
+      <div class="ops-mod-head">
+        <h3>顾客、资金与通知</h3>
+        <span class="ops-pill-neutral">{{ stats.user_count }} 顾客</span>
+      </div>
+      <p>查询注册顾客档案、收货地址、模拟支付与退款流水以及新单/催单站内信。</p>
+      <div class="ops-mod-links">
+        <a href="{% url 'admin:user_userinfo_changelist' %}">顾客列表</a>
+        <a href="{% url 'admin:payment_paymentrecord_changelist' %}">支付流水</a>
+        <a href="{% url 'admin:payment_refundrecord_changelist' %}">退款流水</a>
+        <a href="{% url 'admin:platform_ops_notification_changelist' %}">站内信</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- 第三排：双栏实时监控（最新订单 + AI 审计流水） -->
+  <div class="ops-two-col">
+    <div class="ops-panel">
+      <div class="ops-panel-head">
+        <span>最新全平台订单</span>
+        <a href="{% url 'admin:order_orderinfo_changelist' %}">全部订单 →</a>
+      </div>
+      <table class="ops-table">
+        <thead>
+          <tr>
+            <th>订单号</th>
+            <th>商户</th>
+            <th>顾客</th>
+            <th>金额</th>
+            <th>状态</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for o in stats.recent_orders %}
+          <tr>
+            <td><a href="{% url 'admin:order_orderinfo_change' o.id %}">{{ o.order_no|slice:":12" }}…</a></td>
+            <td>{{ o.merchant_name }}</td>
+            <td>{{ o.customer_name }}</td>
+            <td class="ops-num">¥{{ o.pay_amount }}</td>
+            <td><span class="ops-status {{ o.status_tone }}">{{ o.status_label }}</span></td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="5" class="ops-empty">暂无订单记录</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="ops-panel">
+      <div class="ops-panel-head">
+        <span>最近 AI 工具调用审计（actor_role = ai）</span>
+        <a href="{% url 'admin:platform_ops_operationlog_changelist' %}?actor_role__exact=ai">查看全部 →</a>
+      </div>
+      <table class="ops-table">
+        <thead>
+          <tr>
+            <th>时间</th>
+            <th>顾客</th>
+            <th>调用工具</th>
+            <th>结果</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for log in stats.recent_ai_logs %}
+          <tr>
+            <td class="ops-num">{{ log.create_time|date:"m-d H:i:s" }}</td>
+            <td>#{{ log.actor_id }}</td>
+            <td><span class="ops-ai-tag">{{ log.action }}</span></td>
+            <td><span class="ops-status {% if log.result == 'success' %}ok{% else %}danger{% endif %}">{{ log.result }}</span></td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="4" class="ops-empty">暂无 AI 调用审计记录</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- 折叠底层模型入口（平时收起，不干扰运营人员视线） -->
+  <details class="ops-advanced">
+    <summary>高级设置与底层数据表（Django 原始模型入口）</summary>
+    <div class="ops-advanced-body">
+      {% include "admin/app_list.html" with app_list=app_list show_changelinks=True %}
+    </div>
+  </details>
+</div>
+
+<script>
+  (function () {
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      return;
+    }
+    var nodes = document.querySelectorAll('.js-countup');
+    var duration = 850;
+
+    nodes.forEach(function (el) {
+      var target = parseFloat(el.getAttribute('data-target') || '0');
+      var decimals = parseInt(el.getAttribute('data-decimals') || '0', 10);
+      var delay = parseInt(el.getAttribute('data-delay') || '0', 10);
+      if (!isFinite(target) || target <= 0) {
+        return;
+      }
+
+      el.textContent = (0).toFixed(decimals);
+
+      function start() {
+        var startTime = null;
+        function tick(now) {
+          if (startTime === null) startTime = now;
+          var progress = Math.min((now - startTime) / duration, 1);
+          // 缓出曲线：起步流畅，临近目标值自然减速定格
+          var eased = 1 - Math.pow(1 - progress, 3);
+          var current = target * eased;
+          el.textContent = decimals > 0 ? current.toFixed(decimals) : String(Math.round(current));
+          if (progress < 1) {
+            requestAnimationFrame(tick);
+          } else {
+            el.textContent = decimals > 0 ? target.toFixed(decimals) : String(Math.round(target));
+          }
+        }
+        requestAnimationFrame(tick);
+      }
+
+      if (delay > 0) {
+        setTimeout(start, delay);
+      } else {
+        requestAnimationFrame(start);
+      }
+    });
+  })();
+</script>
+{% endblock %}
+
+{% block sidebar %}{% endblock %}

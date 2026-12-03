@@ -1,0 +1,28 @@
+{% extends "admin/base.html" %}
+{% load static %}
+
+{% block title %}{% if subtitle %}{{ subtitle }} | {% endif %}{{ title }} | {{ site_title|default:'LuckTakeOut 运营工作台' }}{% endblock %}
+
+{% block extrastyle %}
+  {{ block.super }}
+  <link rel="stylesheet" href="{% static 'admin/css/warm_bistro_admin.css' %}">
+{% endblock %}
+
+{% block branding %}
+<div id="site-name">
+  <a href="{% url 'admin:index' %}">
+    <span class="bistro-brand-dot"></span>
+    <span>{{ site_header|default:'LuckTakeOut · 食集运营后台' }}</span>
+  </a>
+</div>
+{% endblock %}
+
+{% block nav-global %}
+<div class="bistro-nav-links">
+  <a class="bistro-nav-pill" href="/" target="_blank">顾客端</a>
+  <a class="bistro-nav-pill" href="/merchant/" target="_blank">商户端</a>
+  <a class="bistro-nav-pill" href="/rider/" target="_blank">骑手端</a>
+</div>
+{% endblock %}
+
+{% block nav-breadcrumbs %}{% endblock %}

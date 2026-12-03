@@ -102,3 +102,52 @@ class PlatformAuditTest(TestCase):
         data = resp.json()['data']
         self.assertEqual(data['total'], 1)
         self.assertEqual(data['list'][0]['name'], '待审核商户')
+
+
+class PlatformAdminUiAndActionsTest(TestCase):
+    """验证暖杏食集风格 /admin/ 页面渲染与商户批量审核动作。"""
+
+    def setUp(self):
+        self.superuser = User.objects.create_superuser(
+            username='ops_super', email='ops@example.com', password='pw123456',
+        )
+        self.pending = MerchantInfo.objects.create(
+            auth_user=User.objects.create_user(username='adm_shop', password='pw123456'),
+            name='待审食集店', status=10,
+        )
+
+    def test_admin_login_and_dashboard_render_warm_bistro_ui(self):
+        login_resp = self.client.get('/admin/login/')
+        self.assertEqual(login_resp.status_code, 200)
+        self.assertContains(login_resp, 'warm_bistro_admin.css')
+        self.assertContains(login_resp, '食集平台运营中枢')
+
+        self.client.force_login(self.superuser)
+        dash_resp = self.client.get('/admin/')
+        self.assertEqual(dash_resp.status_code, 200)
+        self.assertContains(dash_resp, 'ops-workbench')
+        self.assertContains(dash_resp, 'bistro-sidebar')
+        self.assertContains(dash_resp, '商户入驻审核')
+        self.assertContains(dash_resp, '最新全平台订单')
+
+    def test_admin_bulk_approve_and_reject_write_operation_log(self):
+        self.client.force_login(self.superuser)
+        resp = self.client.post('/admin/merchant/merchantinfo/', {
+            'action': 'approve_merchants',
+            '_selected_action': [str(self.pending.id)],
+        })
+        self.assertEqual(resp.status_code, 302)
+        self.pending.refresh_from_db()
+        self.assertEqual(self.pending.status, MerchantInfo.STATUS_APPROVED)
+        log = OperationLog.objects.latest('id')
+        self.assertEqual(log.actor_role, 'platform')
+        self.assertEqual(log.action, 'merchant_audit')
+        self.assertIn('10 -> 20', log.detail)
+
+        resp2 = self.client.post('/admin/merchant/merchantinfo/', {
+            'action': 'reject_merchants',
+            '_selected_action': [str(self.pending.id)],
+        })
+        self.assertEqual(resp2.status_code, 302)
+        self.pending.refresh_from_db()
+        self.assertEqual(self.pending.status, MerchantInfo.STATUS_REJECTED)

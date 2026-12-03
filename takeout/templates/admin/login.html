@@ -1,16 +1,94 @@
-{% extends "admin/login.html" %}
+{% extends "admin/base_site.html" %}
+{% load i18n static %}
+
+{% block title %}{% if form.errors %}{% translate "Error:" %} {% endif %}运营后台登录 | {{ site_title|default:'LuckTakeOut 运营工作台' }}{% endblock %}
+
+{% block bodyclass %}{{ block.super }} login{% endblock %}
+{% block usertools %}{% endblock %}
+{% block nav-global %}{% endblock %}
+{% block nav-sidebar %}{% endblock %}
+{% block content_title %}{% endblock %}
+{% block nav-breadcrumbs %}{% endblock %}
 
 {% block content %}
-  {{ block.super }}
-  <div style="text-align:center;margin:2px 0 16px;">
-    <button type="button" class="button" onclick="fillDemoAccount()">
-      一键填充演示账号（platform / platform123）
-    </button>
+<div id="content-main">
+  <div class="bistro-login-shell">
+    <div class="bistro-brand-panel">
+      <div>
+        <span class="bistro-pill">LUCKTAKEOUT · 平台运营</span>
+        <h1>食集平台运营中枢</h1>
+        <p>统一把控商户入驻准入、全站订单履约与受控 AI 审计流水</p>
+      </div>
+
+      <div class="bistro-photo-strip">
+        <img src="/media/products/sichuan/shuizhu_pork.jpg" alt="川菜" />
+        <img src="/media/products/coffee/latte.jpg" alt="咖啡" />
+        <img src="/media/products/sushi/salmon_sushi.jpg" alt="日料" />
+      </div>
+
+      <ul class="bistro-feature-list">
+        <li><span class="dot"></span>商户入驻审核与分类管理（写审计日志）</li>
+        <li><span class="dot"></span>骑手建档、全平台订单与状态流转监管</li>
+        <li><span class="dot"></span>AI 工具调用（actor_role=ai）全程可追溯</li>
+      </ul>
+    </div>
+
+    <div class="bistro-form-panel">
+      <div class="bistro-form-head">
+        <h2>运营管理员登录</h2>
+        <p>请使用具备平台运营权限的管理员账号登录</p>
+      </div>
+
+      {% if form.errors and not form.non_field_errors %}
+      <p class="errornote">请检查用户名与密码输入是否正确。</p>
+      {% endif %}
+
+      {% if form.non_field_errors %}
+        {% for error in form.non_field_errors %}
+        <p class="errornote">{{ error }}</p>
+        {% endfor %}
+      {% endif %}
+
+      {% if user.is_authenticated %}
+      <p class="errornote">
+        当前已登录账号 {{ username }} 没有平台运营管理权限，请切换管理员账号。
+      </p>
+      {% endif %}
+
+      <form action="{{ app_path }}" method="post" id="login-form">{% csrf_token %}
+        <div class="form-row">
+          {{ form.username.errors }}
+          <label for="id_username">管理员账号</label>
+          {{ form.username }}
+        </div>
+        <div class="form-row">
+          {{ form.password.errors }}
+          <label for="id_password">登录密码</label>
+          {{ form.password }}
+          <input type="hidden" name="next" value="{{ next }}">
+        </div>
+        <div class="submit-row">
+          <input type="submit" value="进入平台运营后台">
+        </div>
+      </form>
+
+      <button type="button" class="bistro-fill-btn" onclick="fillDemoAccount()">
+        一键填充演示账号（platform / platform123）
+      </button>
+
+      <div class="bistro-login-links">
+        <a href="/">顾客端</a>
+        <a href="/merchant/">商户端</a>
+        <a href="/rider/">骑手端</a>
+      </div>
+    </div>
   </div>
-  <script>
-    function fillDemoAccount() {
-      document.getElementById('id_username').value = 'platform';
-      document.getElementById('id_password').value = 'platform123';
-    }
-  </script>
+</div>
+
+<script>
+  function fillDemoAccount() {
+    document.getElementById('id_username').value = 'platform';
+    document.getElementById('id_password').value = 'platform123';
+  }
+</script>
 {% endblock %}
